@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+.env
+instance/*.db
+instance/.secret_key
+uploads/*
+reports/*
+!uploads/.gitkeep
+!reports/.gitkeep
+.pytest_cache/

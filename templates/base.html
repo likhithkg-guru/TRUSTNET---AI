@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}TRUSTNET AI{% endblock %} · TRUSTNET AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6 88 20v30c0 24-18 40-38 46C30 90 12 74 12 50V20z' fill='%2322d3ee'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l8 1M7.5 8l3.5 8M17 10l-4 6"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+</defs></svg>
+{% if page == 'dashboard' %}
+<div id="intro" aria-label="TRUSTNET AI intro"><canvas id="intro-canvas"></canvas>
+  <div class="center"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+<path class="draw" d="M50 6 L88 20 V50 C88 74 70 90 50 96 C30 90 12 74 12 50 V20 Z" fill="rgba(34,211,238,.06)" stroke="url(#lg)" stroke-width="3.2" stroke-linejoin="round"/>
+<g stroke="url(#lg)" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M50 34 L32 54 M50 34 L68 54 M32 54 L50 72 M68 54 L50 72 M32 54 L68 54"/></g>
+<g fill="#22d3ee"><circle cx="50" cy="34" r="5"/><circle cx="32" cy="54" r="4.2"/><circle cx="68" cy="54" r="4.2"/><circle cx="50" cy="72" r="5"/></g></svg><h1>TRUSTNET <b>AI</b></h1><p>PREVENT BEFORE FRAUD · INVESTIGATE AFTER FRAUD · REVEAL THE PATTERN</p></div>
+  <button class="btn ghost skip" id="intro-skip" type="button">Skip intro →</button></div>
+{% endif %}
+<div class="mobbar"><a class="brand" href="{{ url_for('main.dashboard') }}"><svg viewBox="0 0 100 100"><path d="M50 6 88 20v30c0 24-18 40-38 46C30 90 12 74 12 50V20z" fill="#22d3ee"/></svg>TRUSTNET <b>AI</b></a>
+  <button class="btn ghost sm" id="menu-btn" type="button" aria-label="Menu">☰ Menu</button></div>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="brand" href="{{ url_for('main.dashboard') }}"><svg viewBox="0 0 100 100"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M50 6 88 20v30c0 24-18 40-38 46C30 90 12 74 12 50V20z" fill="url(#bl)"/><path d="M50 34 32 54l18 18 18-18z" fill="none" stroke="#06101f" stroke-width="5" stroke-linejoin="round"/></svg>TRUSTNET <b>AI</b></a>
+    <a class="nav {{ 'active' if page=='dashboard' }}" href="{{ url_for('main.dashboard') }}"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a>
+    <a class="nav {{ 'active' if page=='before' }}" href="{{ url_for('before.before_fraud') }}"><svg class="i"><use href="#i-shield"/></svg>Before Fraud</a>
+    <a class="nav {{ 'active' if page=='after' }}" href="{{ url_for('after.after_fraud') }}"><svg class="i"><use href="#i-file"/></svg>After Fraud</a>
+    <a class="nav {{ 'active' if page=='deepfake' }}" href="{{ url_for('media.deepfake_page') }}"><svg class="i"><use href="#i-video"/></svg>Deepfake Analysis</a>
+    <a class="nav {{ 'active' if page=='graph' }}" href="{{ url_for('graph.graph_page') }}"><svg class="i"><use href="#i-net"/></svg>Intelligence Network</a>
+    <a class="nav {{ 'active' if page=='cases' }}" href="{{ url_for('main.cases') }}"><svg class="i"><use href="#i-folder"/></svg>Case Management</a>
+    <a class="nav {{ 'active' if page=='reports' }}" href="{{ url_for('main.reports') }}"><svg class="i"><use href="#i-box"/></svg>Reports & Evidence</a>
+    <a class="nav {{ 'active' if page=='history' }}" href="{{ url_for('main.history') }}"><svg class="i"><use href="#i-clock"/></svg>History</a>
+    <a class="nav {{ 'active' if page=='settings' }}" href="{{ url_for('main.settings') }}"><svg class="i"><use href="#i-gear"/></svg>Settings</a>
+    <div class="foot">Hackathon prototype · synthetic demo data · no access to bank, telecom or police systems.<br>Report real fraud: <b>1930</b></div>
+  </aside>
+  <div><main>{% block content %}{% endblock %}</main>
+  <footer>TRUSTNET AI helps you organise information. It does not file complaints, freeze accounts or guarantee recovery. Official portal: cybercrime.gov.in · Helpline 1930</footer></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% if page == 'dashboard' %}<script src="{{ url_for('static', filename='js/intro.js') }}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body></html>

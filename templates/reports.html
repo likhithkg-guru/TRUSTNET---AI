@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Reports & Evidence{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Reports &amp; Evidence</h1><p>Generated PDF reports and evidence ZIP packages for your cases. Use them as supporting material when you report the incident yourself.</p></div></div>
+<div class="card"><h2>Your cases</h2>{% if cases %}<div class="tablewrap"><table><tr><th>Ref</th><th>Title</th><th>Evidence</th><th>Generate</th></tr>
+{% for i in cases %}<tr><td class="mono">{{ i.reference }}</td><td><a href="{{ url_for('after.incident_page', incident_id=i.id) }}">{{ i.title }}</a></td><td>{{ i.evidence|length }}</td><td><button class="btn sm gen-pkg" data-id="{{ i.id }}" type="button"><span class="spinner"></span>PDF + ZIP package</button> <span class="pkg-out small muted" id="out-{{ i.id }}"></span></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No submitted cases yet.</div>{% endif %}</div>
+<div class="card" style="margin-top:1rem"><h2>Generated files</h2>{% if packages %}<div class="tablewrap"><table><tr><th>Case</th><th>File</th><th>Type</th><th>Size</th><th>SHA-256</th><th>Created (UTC)</th><th></th></tr>
+{% for p in packages %}<tr><td class="mono">{{ p.incident.reference }}</td><td>{{ p.filename }}</td><td>{{ p.kind|upper }}</td><td>{{ (p.size_bytes/1024)|round(1) }} KB</td><td class="mono small">{{ (p.sha256 or '')[:16] }}…</td><td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td><a class="btn sm" href="/api/incidents/{{ p.incident_id }}/package/{{ p.id }}">Download</a></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">Nothing generated yet.</div>{% endif %}</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/reports.js') }}"></script>{% endblock %}

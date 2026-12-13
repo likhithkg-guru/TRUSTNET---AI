@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block title %}{{ incident.reference }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('main.cases') }}">← Case Management</a></div>
+<div id="incident-root" data-id="{{ incident.id }}" data-can-edit="{{ 'true' if can_edit else 'false' }}" data-ai="{{ 'true' if ai_available else 'false' }}" data-draft="{{ 'true' if incident.is_draft else 'false' }}">
+<div class="pagehead"><div><h1>{{ incident.reference }} · {{ incident.title }} {% if incident.is_demo %}<span class="tag demo-tag">synthetic demo – read-only</span>{% endif %}{% if incident.is_draft %}<span class="tag">draft</span>{% endif %}</h1>
+<p>{{ incident.category }} · registered {{ incident.created_at.strftime('%Y-%m-%d %H:%M') }} UTC · <span class="badge b-info" id="status-badge">{{ statuses.get(incident.case_status, incident.case_status) }}</span> <span class="muted small">(case-preparation status, not an official status)</span></p></div>
+{% if can_edit and incident.is_draft %}<a class="btn" href="{{ url_for('after.after_fraud') }}?draft={{ incident.id }}">Resume draft</a>{% endif %}</div>
+{% if incident.is_draft %}<div class="notice warn">This case is still a draft. Finish and submit it to add evidence and generate a package.</div>{% else %}
+<div class="tabs" id="case-tabs">
+ <button class="tab active" data-tab="overview" type="button">Overview</button><button class="tab" data-tab="evidence" type="button">Evidence Center</button>
+ <button class="tab" data-tab="intel" type="button">Case Intelligence</button><button class="tab" data-tab="timeline" type="button">Timeline</button>
+ <button class="tab" data-tab="package" type="button">Package &amp; Next Steps</button><button class="tab" data-tab="notes" type="button">Notes</button></div>
+
+<div class="panel active" id="panel-overview"><div class="grid g2"><div class="card"><h2>Description (user-provided statement)</h2><p style="white-space:pre-wrap">{{ incident.description }}</p>
+ {% if incident.other_details %}<h3>Other details</h3><p style="white-space:pre-wrap">{{ incident.other_details }}</p>{% endif %}</div>
+ <div class="card"><h2>Financial &amp; transaction</h2><dl class="kv"><dt>Loss</dt><dd>{{ ('₹{:,.2f}'.format(incident.amount)) if incident.amount else 'Not provided' }}</dd><dt>Payment method</dt><dd>{{ incident.payment_method or 'Not provided' }}</dd><dt>Bank / provider</dt><dd>{{ incident.bank_name or 'Not provided' }}</dd><dt>Transaction date</dt><dd>{{ incident.transaction_date.strftime('%Y-%m-%d %H:%M') if incident.transaction_date else 'Not provided' }}</dd><dt>Reference</dt><dd class="mono">{{ incident.transaction_reference or 'Not provided' }}</dd></dl>
+ {% if can_edit %}<h3>Case-preparation status</h3><div style="display:flex;gap:.5rem"><select id="status-sel">{% for k,l in statuses.items() if k != 'draft' %}<option value="{{ k }}" {{ 'selected' if k==incident.case_status }}>{{ l }}</option>{% endfor %}</select><button class="btn ghost sm" id="status-save" type="button">Update</button></div>{% endif %}</div></div>
+ {% if can_edit %}<div style="margin-top:1rem"><button class="btn danger sm" id="delete-btn" type="button">Delete case &amp; evidence</button></div>{% endif %}</div>
+
+<div class="panel" id="panel-evidence">
+ {% if can_edit %}<div class="grid g2"><div class="card"><h2>Upload evidence</h2>
+  {% if not tesseract_ok %}<div class="notice warn">OCR unavailable: {{ tesseract_info }}. Images stay unprocessed until Tesseract is installed (then press Run analysis).</div>{% endif %}
+  {% if not ffmpeg %}<div class="notice warn" style="margin-top:.5rem">ffmpeg not found: audio is not decoded and video audio tracks are skipped (pip install imageio-ffmpeg).</div>{% endif %}
+  {% if not whisper %}<div class="notice warn" style="margin-top:.5rem">Speech-to-text not installed (pip install faster-whisper). Audio is stored; transcripts need it.</div>{% endif %}
+  <div class="dropzone" id="dropzone" tabindex="0" style="margin-top:.6rem">Drop files or click to choose<br><span class="small">Images (PNG/JPG) · PDF · TXT/CSV · Audio (WAV/MP3/M4A/OGG) · Video (MP4/MOV/WebM)<br>Max 8 MB documents · 30 MB audio · 100 MB video · 10 files per upload</span></div>
+  <input type="file" id="file-input" multiple hidden accept=".png,.jpg,.jpeg,.pdf,.txt,.csv,.wav,.mp3,.m4a,.ogg,.mp4,.mov,.webm"><div id="upload-status"></div>
+  <p class="muted small">Originals are stored untouched with a SHA-256 hash. Extracted text lives separately.</p></div>
+ <div class="card"><h2>Paste a conversation or note</h2><p class="muted small">WhatsApp, SMS, email or call notes – paste the text yourself (TRUSTNET AI never accesses private chats). You can also upload screenshots of them.</p>
+  <div class="row"><div><label for="paste-kind">Type</label><select id="paste-kind">{% for k,l in paste_kinds.items() %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div><div><label for="paste-title">Label (optional)</label><input id="paste-title" maxlength="60"></div></div>
+  <textarea id="paste-text" placeholder="Paste text here" style="margin-top:.5rem"></textarea><button class="btn" id="paste-btn" type="button" style="margin-top:.6rem"><span class="spinner"></span>Add text evidence</button></div></div>{% endif %}
+ <div class="card" style="margin-top:1rem"><h2>Evidence inventory</h2><div id="evidence-box"><div class="skeleton"></div><div class="skeleton"></div></div></div>
+ <div id="evidence-detail"></div></div>
+
+<div class="panel" id="panel-intel"><div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem"><button class="btn" id="analyze-btn" type="button"><span class="spinner"></span>Run analysis</button>
+ {% if can_edit %}<button class="btn purple" id="ai-btn" type="button"><span class="spinner"></span>✦ AI case summary (Gemini, optional)</button>{% endif %}</div><div id="analysis-box"><div class="skeleton"></div></div></div>
+<div class="panel" id="panel-timeline"><div class="card"><h2>Incident timeline</h2><div id="timeline-box"></div></div></div>
+<div class="panel" id="panel-package">
+ <div class="card"><h2>Evidence package</h2><p class="muted">Generates a branded PDF report plus a ZIP with your original evidence, extracted text, transcripts, identifiers, timeline, analysis, metadata, a manifest and SHA-256 hashes.</p>
+ <button class="btn big" id="pkg-btn" type="button"><span class="spinner"></span>Generate PDF report + evidence package</button>
+ <div id="pkg-out" style="margin-top:1rem"></div>
+ {% if packages_exist %}{% endif %}</div>
+ <div class="nextsteps" style="margin-top:1rem" id="next-steps"><h2>Next steps – report your incident</h2>
+  <div class="grid g2" style="grid-template-columns:auto 1fr;align-items:center"><div class="big1930">1930</div><div>National Cyber Crime Helpline. <b>If money was lost recently, call now</b> – speed matters. Also contact your bank or payment provider immediately.</div></div>
+  <p style="margin:.8rem 0">Complete your complaint yourself on the official National Cyber Crime Reporting Portal and use the downloaded report and evidence while you do.</p>
+  <a class="btn big" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">Visit Official Cyber Crime Portal ↗</a>
+  <p class="muted small" style="margin-top:.7rem">Opens in a new tab: https://cybercrime.gov.in/ — check the address bar before entering any details. TRUSTNET AI does <b>not</b> file complaints, register cases with 1930, freeze accounts or guarantee recovery.</p></div></div>
+<div class="panel" id="panel-notes"><div class="card"><h2>Investigation notes</h2><p class="muted small">Private notes for your own preparation. Do not write OTPs, PINs or passwords.</p><div id="notes-box"></div>
+ {% if can_edit %}<textarea id="note-text" placeholder="Add a note" style="margin-top:.6rem;min-height:70px"></textarea><button class="btn" id="note-btn" type="button" style="margin-top:.5rem">Add note</button>{% endif %}</div></div>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/case.js') }}"></script>{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}After Fraud{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>After Fraud – Incident investigation</h1><p>A guided process: describe what happened, add evidence, let TRUSTNET AI correlate the details, then download your report and evidence package. Only fill in what you are comfortable sharing.</p></div></div>
+<div class="notice warn"><b>Never enter</b> passwords, OTPs, UPI PINs, CVVs or net-banking credentials – the form rejects text that looks like these. If money was lost in the last hours, call <b>1930</b> and your bank right now, then come back here.</div>
+{% if drafts %}<div class="card" style="margin-top:1rem"><h2>Resume a draft</h2><div class="chips">{% for d in drafts %}<a class="chip" href="?draft={{ d.id }}">{{ d.title }} · saved {{ (d.updated_at or d.created_at).strftime('%d %b %H:%M') }}</a>{% endfor %}</div></div>{% endif %}
+<div class="steps" id="steps"><div class="step active" data-s="1"><b>1</b>What happened</div><div class="step" data-s="2"><b>2</b>Money &amp; transaction</div><div class="step" data-s="3"><b>3</b>Identifiers &amp; parties</div><div class="step" data-s="4"><b>4</b>Review &amp; submit</div></div>
+<form id="incident-form" class="card" novalidate>
+<input type="hidden" id="f-id" value="">
+<div class="wstep active" data-s="1"><h2>1 · What happened</h2>
+  <label for="f-cat">Incident category *</label><select id="f-cat" name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+  <label for="f-title">Short title *</label><input id="f-title" name="title" maxlength="200" placeholder="e.g. Fake customer-care agent asked me to approve a request">
+  <label for="f-desc">Describe the fraud *</label><textarea id="f-desc" name="description" maxlength="5000" placeholder="What did they say or send? What did you do? Leave out OTPs, PINs and passwords."></textarea>
+  <div class="row"><div><label for="f-idate">Incident date &amp; approximate time</label><input type="datetime-local" id="f-idate" name="incident_date"></div><div></div></div></div>
+<div class="wstep" data-s="2"><h2>2 · Money &amp; transaction</h2>
+  <div class="row"><div><label for="f-amt">Financial loss (₹)</label><input id="f-amt" name="amount" inputmode="decimal" placeholder="e.g. 2500"></div>
+  <div><label for="f-method">Payment method</label><select id="f-method" name="payment_method"><option value="">—</option>{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select></div></div>
+  <div class="row"><div><label for="f-bank">Bank / payment provider</label><input id="f-bank" name="bank_name" maxlength="120"></div><div><label for="f-tdate">Transaction date &amp; time</label><input type="datetime-local" id="f-tdate" name="transaction_date"></div></div>
+  <label for="f-ref">Transaction ID / bank or payment reference (UTR)</label><input id="f-ref" name="transaction_reference" maxlength="40" placeholder="Optional"></div>
+<div class="wstep" data-s="3"><h2>3 · Identifiers &amp; parties</h2><p class="muted small">Everything here is optional. You can also add identifiers later by uploading evidence – they are extracted automatically.</p>
+  <div class="row"><div><label for="f-upi">UPI ID involved</label><input id="f-upi" name="suspected_upi" placeholder="name@provider"></div><div><label for="f-phone">Phone number involved</label><input id="f-phone" name="suspected_phone" placeholder="+91…"></div></div>
+  <label for="f-url">Suspicious URL</label><input id="f-url" name="suspected_url" maxlength="2000">
+  <label for="f-fraudster">Suspected fraudster information (what they claimed to be, names they used)</label><textarea id="f-fraudster" name="suspected_fraudster_info" maxlength="1500" style="min-height:80px"></textarea>
+  <div class="row"><div><label for="f-victim">Your name or an alias (optional)</label><input id="f-victim" name="victim_label" maxlength="120"></div><div><label for="f-contact">Contact details (optional – only if you want them in your own report)</label><input id="f-contact" name="contact_info" maxlength="200"></div></div>
+  <label for="f-other">Other relevant details</label><textarea id="f-other" name="other_details" maxlength="3000" style="min-height:70px"></textarea>
+  <p class="muted small">Your name and contact details appear only in your own case and report. They are never shown in the intelligence graph.</p></div>
+<div class="wstep" data-s="4"><h2>4 · Review</h2><div id="review"></div><p class="muted small">After submitting you can add screenshots, documents, audio, video and pasted chats in the Evidence Center, then generate your report and evidence package.</p></div>
+<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem;justify-content:space-between"><div style="display:flex;gap:.6rem"><button class="btn ghost" type="button" id="btn-back">← Back</button><button class="btn ghost" type="button" id="btn-draft"><span class="spinner"></span>Save draft</button></div>
+<div><button class="btn" type="button" id="btn-next">Next →</button><button class="btn" type="submit" id="btn-submit" style="display:none"><span class="spinner"></span>Submit case &amp; add evidence</button></div></div>
+</form>
+<div class="card" style="margin-top:1rem"><h2>Your submitted cases</h2>
+{% if mine %}<div class="tablewrap"><table><tr><th>Ref</th><th>Title</th><th>Status</th><th>Registered</th><th></th></tr>{% for i in mine %}<tr><td class="mono">{{ i.reference }}</td><td>{{ i.title }}</td><td><span class="badge b-info">{{ i.case_status.replace('_',' ') }}</span></td><td>{{ i.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td><td><a href="{{ url_for('after.incident_page', incident_id=i.id) }}">Open →</a></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No submitted cases yet. Browse the synthetic examples in <a href="{{ url_for('main.history') }}">History</a>.</div>{% endif %}</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/wizard.js') }}"></script>{% endblock %}

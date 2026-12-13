@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Case Management{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Case Management</h1><p>Your cases in this browser session. Statuses describe <b>your case preparation only</b>; they are not official police or investigation statuses.</p></div><a class="btn" href="{{ url_for('after.after_fraud') }}">+ New case</a></div>
+<div class="grid g5" style="margin-bottom:1rem">{% for k,label in statuses.items() %}<a class="card hover stat" href="?status={{ k }}"><div class="n">{{ counts.get(k,0) }}</div><div class="l">{{ label }}</div></a>{% endfor %}</div>
+<form class="card filters6" method="get">
+ <div><label for="q">Search</label><input id="q" name="q" value="{{ q }}" maxlength="100" placeholder="title or description"></div>
+ <div><label for="c">Incident type</label><select id="c" name="category"><option value="">All</option>{% for c in categories %}<option {{ 'selected' if c==category }}>{{ c }}</option>{% endfor %}</select></div>
+ <div><label for="s">Status</label><select id="s" name="status"><option value="">All</option>{% for k,l in statuses.items() %}<option value="{{ k }}" {{ 'selected' if k==status }}>{{ l }}</option>{% endfor %}</select></div>
+ <div><label for="f">From</label><input id="f" type="date" name="from" value="{{ d_from }}"></div><div><label for="t">To</label><input id="t" type="date" name="to" value="{{ d_to }}"></div>
+ <div><label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" name="demo" value="1" {{ 'checked' if include_demo }}> demo</label><button class="btn" type="submit">Filter</button></div></form>
+<div class="card" style="margin-top:1rem">{% if cases %}<div class="tablewrap"><table><tr><th>Ref</th><th>Title</th><th>Type</th><th>Status</th><th>Evidence</th><th>Updated</th><th></th></tr>
+{% for i in cases %}<tr><td class="mono">{{ i.reference }}</td><td>{{ i.title }} {% if i.is_demo %}<span class="tag demo-tag">synthetic</span>{% endif %}</td><td>{{ i.category }}</td><td><span class="badge b-info">{{ statuses.get(i.case_status, i.case_status) }}</span></td><td>{{ i.evidence|length }}</td><td>{{ (i.updated_at or i.created_at).strftime('%Y-%m-%d %H:%M') }}</td><td><a href="{{ url_for('after.incident_page', incident_id=i.id) }}">Open →</a>{% if i.is_draft %} · <a href="{{ url_for('after.after_fraud') }}?draft={{ i.id }}">Resume</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No cases match. Start with <a href="{{ url_for('after.after_fraud') }}">After Fraud</a> or tick “demo” to browse synthetic cases.</div>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Before Fraud{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Before Fraud – Preventive intelligence</h1><p>Check an identifier against the records in this installation's database. Nothing is paid, opened or fetched. "No match" never means "safe".</p></div></div>
+<div class="card">
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="upi" type="button"><svg class="i"><use href="#i-card"/></svg>UPI ID</button>
+  <button class="tab" data-tab="phone" type="button"><svg class="i"><use href="#i-phone"/></svg>Phone</button>
+  <button class="tab" data-tab="url" type="button"><svg class="i"><use href="#i-link"/></svg>URL</button>
+  <button class="tab" data-tab="msg" type="button"><svg class="i"><use href="#i-msg"/></svg>Message</button>
+  <button class="tab" data-tab="qr" type="button"><svg class="i"><use href="#i-qr"/></svg>QR Intelligence</button>
+</div>
+<div class="panel active" id="panel-upi"><form class="check-form" data-endpoint="/api/check-upi" data-field="upi_id" data-result="res-upi">
+  <label for="upi-in">UPI ID</label><input id="upi-in" name="upi_id" placeholder="name@provider" maxlength="300" autocomplete="off" required>
+  <p class="muted small">Demo examples: <a href="#" class="fill" data-target="upi-in" data-value="demo.refund.desk@fakebank">demo.refund.desk@fakebank</a> · <a href="#" class="fill" data-target="upi-in" data-value="demo.lottery.win@fakebank">demo.lottery.win@fakebank</a> · <a href="#" class="fill" data-target="upi-in" data-value="demo.clean.merchant@fakebank">demo.clean.merchant@fakebank</a></p>
+  <button class="btn" type="submit"><span class="spinner"></span>Check UPI ID</button></form><div id="res-upi"></div></div>
+<div class="panel" id="panel-phone"><form class="check-form" data-endpoint="/api/check-phone" data-field="phone" data-result="res-phone">
+  <label for="ph-in">Phone number</label><input id="ph-in" name="phone" placeholder="+91 98765 43210" maxlength="30" required>
+  <p class="muted small">Numbers can be reassigned: a past report does not identify the current subscriber. Demo: <a href="#" class="fill" data-target="ph-in" data-value="+919000000002">+919000000002</a></p>
+  <button class="btn" type="submit"><span class="spinner"></span>Check number</button></form><div id="res-phone"></div></div>
+<div class="panel" id="panel-url"><form class="check-form" data-endpoint="/api/check-url" data-field="url" data-result="res-url">
+  <label for="url-in">Website URL</label><input id="url-in" name="url" placeholder="https://example.com/page" maxlength="2000" required>
+  <p class="muted small">Analysed as text only; never visited. Demo: <a href="#" class="fill" data-target="url-in" data-value="http://secure-kyc-update.example.com/verify">secure-kyc-update.example.com/verify</a></p>
+  <button class="btn" type="submit"><span class="spinner"></span>Analyse URL</button></form><div id="res-url"></div></div>
+<div class="panel" id="panel-msg"><form class="check-form" id="msg-form" data-endpoint="/api/analyze-message" data-field="message" data-result="res-msg">
+  <label for="msg-in">Suspicious message (SMS, WhatsApp, email, payment request, bank notification)</label><textarea id="msg-in" name="message" maxlength="5000" placeholder="Paste the text here" required></textarea>
+  <p class="muted small"><a href="#" class="fill" data-target="msg-in" data-value="URGENT: Your bank account will be blocked within 2 hours. Share the OTP and pay Rs 10 verification fee to demo.refund.desk@fakebank or visit http://secure-kyc-update.example.com/verify">Insert a sample message</a></p>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn" type="submit"><span class="spinner"></span>Analyse message</button>
+  <button class="btn purple" type="button" id="ai-explain"><span class="spinner"></span>✦ Explain with AI (optional)</button></div>
+  <p class="muted small">The AI button sends the (redacted) message text to Google Gemini only when pressed, and only if GEMINI_API_KEY is configured. The rule-based result above never depends on it.</p></form>
+  <div id="res-msg"></div><div id="res-ai"></div></div>
+<div class="panel" id="panel-qr"><div class="grid g2 split320"><div>
+  <form id="qr-form"><label for="qr-file">QR code image (PNG, JPG, BMP, WEBP – max 5 MB)</label>
+  <div class="dropzone" id="qr-drop" tabindex="0">Drop a QR image or click to choose</div>
+  <input type="file" id="qr-file" accept=".png,.jpg,.jpeg,.bmp,.webp,image/*" hidden>
+  <div id="qr-preview" style="margin:.8rem 0"></div>
+  <p class="muted small">Decoded in memory and not stored. Decoded links are shown as text and never opened.</p>
+  <button class="btn" type="submit"><span class="spinner"></span>Scan &amp; investigate</button></form></div>
+  <div><h2>QR Intelligence results</h2><div id="res-qr"><div class="empty">Upload a QR code to see decoded content, extracted payee/URL, matching reports, risk indicators and precautions.</div></div></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/before_fraud.js') }}"></script>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>History</h1><p>Incident records visible to you and recent activity on this installation.</p></div></div>
+<form class="card filters3" method="get">
+ <div><label for="q">Search title/description</label><input id="q" name="q" value="{{ q }}" maxlength="100"></div>
+ <div><label for="c">Category</label><select id="c" name="category"><option value="">All</option>{% for c in categories %}<option {{ 'selected' if c==category }}>{{ c }}</option>{% endfor %}</select></div>
+ <button class="btn" type="submit">Filter</button></form>
+<div class="grid g2 split21" style="margin-top:1rem"><div class="card">
+{% if incidents %}<div class="tablewrap"><table><tr><th>Ref</th><th>Title</th><th>Category</th><th>Reported</th><th>Loss</th><th>Source</th><th></th></tr>
+{% for i in incidents %}<tr><td class="mono">{{ i.reference }}</td><td>{{ i.title }}</td><td>{{ i.category }}</td><td>{{ i.reported_at.strftime('%Y-%m-%d') }}</td><td>{{ ('₹{:,.0f}'.format(i.amount)) if i.amount else '—' }}</td><td>{% if i.is_demo %}<span class="tag demo-tag">synthetic</span>{% else %}<span class="tag">yours</span>{% endif %}</td><td><a href="{{ url_for('after.incident_page', incident_id=i.id) }}">Open →</a></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No incidents found. Run <span class="mono">python seed_demo_data.py</span> or register one under After Fraud.</div>{% endif %}</div>
+<div class="card"><h2>Activity log</h2>{% if activity %}<ul class="clean small">{% for label,t in activity %}<li>{{ label }} <span class="muted">· {{ t }}</span></li>{% endfor %}</ul>{% else %}<div class="empty">No activity.</div>{% endif %}<p class="muted small">The log stores actions only, never identifiers or extracted text.</p></div></div>
+{% endblock %}

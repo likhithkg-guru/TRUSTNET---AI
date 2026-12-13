@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Deepfake Analysis{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>AI Deepfake &amp; Media Authenticity Analysis</h1><p>Preliminary, explainable screening of a video. It reports measured indicators and their limits – never a verdict of "fake" or "real".</p></div></div>
+<div class="notice warn"><b>Read this first:</b> this tool uses transparent signal-processing checks, not a trained deepfake classifier. Automated detection is probabilistic and has false positives and false negatives. It never identifies a person or attributes a voice. Do not treat any result as proof.</div>
+<div class="grid g2 split380" style="margin-top:1rem">
+<div class="card"><h2>Upload a video</h2><form id="df-form"><label for="df-file">MP4, MOV or WebM – max 100 MB</label><div class="dropzone" id="df-drop" tabindex="0">Drop a video or click to choose</div>
+<input type="file" id="df-file" accept=".mp4,.mov,.webm,video/*" hidden><div id="df-name" class="small muted" style="margin:.5rem 0"></div>
+<label for="df-case">Attach to one of your cases (optional)</label><select id="df-case"><option value="">Do not store – analyse and discard</option>{% for c in cases %}<option value="{{ c.id }}">{{ c.reference }} · {{ c.title }}</option>{% endfor %}</select>
+<p class="muted small">Without a case, the video is analysed from a temporary file that is deleted immediately.{% if not ffmpeg %} <b>ffmpeg not found:</b> audio/video-sync and some metadata checks will be skipped.{% endif %}</p>
+<button class="btn" type="submit"><span class="spinner"></span>Analyse video</button></form></div>
+<div><div id="df-result"><div class="empty">Results appear here: video details, frame previews, methods used, indicators with measured values and thresholds, uncertainty, limitations and an overall preliminary category.</div></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/deepfake.js') }}"></script>{% endblock %}

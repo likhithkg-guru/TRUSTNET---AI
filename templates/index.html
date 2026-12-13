@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Command Center</h1><p>Prevent before fraud. Investigate after fraud. Reveal the pattern. Every number below is calculated live from this installation's database (demo records are labelled synthetic).</p></div>
+<div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn" href="{{ url_for('before.before_fraud') }}"><svg class="i"><use href="#i-shield"/></svg>Check before paying</a><a class="btn ghost" href="{{ url_for('after.after_fraud') }}"><svg class="i"><use href="#i-file"/></svg>Report an incident</a></div></div>
+<div class="grid g5">
+  <div class="card stat"><div class="n">{{ stats.total_incidents }}</div><div class="l">Incidents recorded</div></div>
+  <div class="card stat"><div class="n">{{ stats.before_checks }}</div><div class="l">Before Fraud checks performed</div></div>
+  <div class="card stat"><div class="n">{{ stats.my_cases }}</div><div class="l">After Fraud cases (yours)</div></div>
+  <div class="card stat"><div class="n">{{ stats.evidence_processed }}<span class="muted" style="font-size:1rem">/{{ stats.evidence_total }}</span></div><div class="l">Evidence files processed</div></div>
+  <div class="card stat"><div class="n">{{ stats.shared_identifiers }}</div><div class="l">Related intelligence indicators</div></div>
+</div>
+{% if stats.alerts %}<div class="card" style="margin-top:1rem;border-color:rgba(251,191,36,.4)"><h2>⚠ Important alerts</h2><ul class="clean">{% for a in stats.alerts %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+{% if stats.total_incidents == 0 %}
+<div class="empty" style="margin-top:1rem">The database is empty. Run <span class="mono">python seed_demo_data.py</span> to load synthetic demo records, or register a case under After Fraud.</div>
+{% else %}
+<div class="grid g2 splitwide" style="margin-top:1rem">
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Intelligence network preview</h2><a class="btn ghost sm" href="{{ url_for('graph.graph_page') }}">Open full network →</a></div>
+    <div id="mini-graph" style="height:340px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#0b1730,#050914 75%);border:1px solid var(--line)"></div>
+    <p class="muted small" style="margin:.5rem 0 0">Connections are shared data points only, not proof of a relationship between people. Demo records are synthetic.</p></div>
+  <div class="card"><h2>Risk distribution</h2><p class="muted small">Prototype bands across stored identifiers (not validated probabilities).</p>
+    <div class="bars">{% set mx = (stats.bands.values()|max) or 1 %}{% for b,c in stats.bands.items() %}<div class="bar"><span><span class="badge b-{{ b|lower|replace(' ','-') }}">{{ b }}</span></span><div class="track"><i style="width:{{ (c/mx*100)|round }}%"></i></div><b>{{ c }}</b></div>{% endfor %}</div>
+    <h3>Fraud categories</h3><div class="bars">{% set mc = (stats.categories|map(attribute=1)|max) or 1 %}{% for name,c in stats.categories %}<div class="bar"><span class="small">{{ name }}</span><div class="track"><i style="width:{{ (c/mc*100)|round }}%"></i></div><b>{{ c }}</b></div>{% endfor %}</div></div>
+</div>
+<div class="grid g2" style="margin-top:1rem">
+  <div class="card"><h2>Recent cases</h2><div class="tablewrap"><table><tr><th>Ref</th><th>Title</th><th>Category</th><th>Reported</th></tr>
+  {% for i in recent %}<tr><td class="mono"><a href="{{ url_for('after.incident_page', incident_id=i.id) }}">{{ i.reference }}</a></td><td>{{ i.title }} {% if i.is_demo %}<span class="tag demo-tag">synthetic</span>{% endif %}</td><td>{{ i.category }}</td><td>{{ i.reported_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}</table></div></div>
+  <div class="card"><h2>Recent activity</h2>{% if stats.activity %}<ul class="clean">{% for a in stats.activity %}<li>{{ a.label }} <span class="muted small">· {{ a.time }}</span></li>{% endfor %}</ul>{% else %}<div class="empty">No activity yet.</div>{% endif %}
+  <h3>Most repeated identifiers</h3>{% if stats.top_shared %}<div class="tablewrap"><table>{% for t in stats.top_shared %}<tr><td>{{ t.type }}</td><td class="mono">{{ t.value }}</td><td>{{ t.incidents }}×</td><td><span class="badge b-{{ t.band|lower|replace(' ','-') }}">{{ t.band }}</span></td></tr>{% endfor %}</table></div>{% else %}<div class="empty">No identifier appears in more than one incident yet.</div>{% endif %}</div>
+</div>
+{% endif %}
+<div class="grid g4" style="margin-top:1rem">
+  <a class="card hover" href="{{ url_for('before.before_fraud') }}"><h2><svg class="i"><use href="#i-shield"/></svg> Before Fraud</h2><p class="muted small">UPI, phone, URL, message and QR intelligence.</p></a>
+  <a class="card hover" href="{{ url_for('after.after_fraud') }}"><h2><svg class="i"><use href="#i-file"/></svg> After Fraud</h2><p class="muted small">Guided case, evidence centre, PDF + ZIP package.</p></a>
+  <a class="card hover" href="{{ url_for('media.deepfake_page') }}"><h2><svg class="i"><use href="#i-video"/></svg> Deepfake Analysis</h2><p class="muted small">Preliminary media-authenticity screening.</p></a>
+  <a class="card hover" href="{{ url_for('graph.graph_page') }}"><h2><svg class="i"><use href="#i-net"/></svg> Intelligence Network</h2><p class="muted small">Interactive relationship graph.</p></a>
+</div>
+{% endblock %}
+{% block scripts %}{% if stats.total_incidents %}<script src="{{ url_for('static', filename='vendor/cytoscape.min.js') }}"></script><script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endif %}{% endblock %}

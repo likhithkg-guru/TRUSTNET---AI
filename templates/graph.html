@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Intelligence Network{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Fraud Intelligence Network</h1><p>{{ disclaimer }}</p></div><span class="muted small" id="graph-stats"></span></div>
+<div class="card"><div class="gtool">
+ <div style="min-width:220px;flex:1"><label for="g-search">Search nodes</label><input id="g-search" placeholder="phone, UPI, URL, case ref…"></div>
+ <div><label for="g-cat">Incident type</label><select id="g-cat"><option value="">All</option></select></div>
+ <div><label for="g-from">From</label><input type="date" id="g-from"></div><div><label for="g-to">To</label><input type="date" id="g-to"></div>
+ <div><label for="g-layout">Layout</label><select id="g-layout"><option value="cose">Force-directed</option><option value="concentric">Concentric</option><option value="circle">Circle</option><option value="breadthfirst">Hierarchy</option><option value="grid">Grid</option></select></div></div>
+ <div class="gtool" style="margin-top:.7rem"><div style="min-width:0;display:flex;gap:.9rem;flex-wrap:wrap;align-items:center" id="g-types"></div>
+ <label style="margin:0;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="g-single"> single-report identifiers</label>
+ <label style="margin:0;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="g-evid"> evidence nodes</label>
+ <label style="margin:0;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="g-direct"> case-to-case links</label>
+ <label style="margin:0;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="g-labels"> edge labels</label>
+ <label style="margin:0;display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="g-mask"> mask phone/UPI</label>
+ <button class="btn ghost sm" id="g-reset" type="button">Reset</button><button class="btn ghost sm" id="g-fit" type="button">Fit</button><button class="btn ghost sm" id="g-fs" type="button">Full screen</button><button class="btn ghost sm" id="g-3d" type="button">3D view</button></div></div>
+<div class="graph-wrap"><div class="graph-box" id="graph-box"><div id="cy"></div><canvas id="cy3d"></canvas><div class="gmsg" id="g-msg"></div>
+ <div class="glegend" id="g-legend"></div></div>
+ <div class="card inspector" id="inspector"><h2>Inspector</h2><p class="muted">Click a node to inspect it. <b>Shift-click</b> a second node to highlight the shortest relationship path. Drag nodes, scroll to zoom.</p></div></div>
+<div id="intel" style="margin-top:1rem"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/cytoscape.min.js') }}"></script><script src="{{ url_for('static', filename='js/graph3d.js') }}"></script><script src="{{ url_for('static', filename='js/graph.js') }}"></script>{% endblock %}
